@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEB Rehberim • ÖZBEN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top left, #fff1f2 0%, #f8fafc 45%, #f1f5f9 100%);
+            color: #1e293b;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 30px -10px rgba(227, 6, 19, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+        }
+
+        .glass-strong {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+        }
+
+        @keyframes breatheGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(227, 6, 19, 0.15); }
+            50% { transform: scale(1.35); box-shadow: 0 0 45px rgba(227, 6, 19, 0.35); }
+        }
+        .breathe-orb { animation: breatheGlow 8s ease-in-out infinite; }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .msg-anim { animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Yazıyor animasyonu */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(203, 213, 225, 0.6); border-radius: 99px; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden selection:bg-rose-100 selection:text-rose-700">
+
+    <!-- ÜST BAR -->
+    <header class="pt-4 px-4 md:px-8 z-20">
+        <div class="max-w-5xl mx-auto glass rounded-full px-4 py-2.5 flex justify-between items-center">
+            <div class="flex items-center gap-3 pl-1">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#E30613] to-rose-500 text-white flex items-center justify-center font-bold text-xs tracking-wider shadow-sm shadow-rose-200">
+                    MEB
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span class="font-bold text-slate-800 tracking-tight text-sm md:text-base">Rehberim</span>
+                    <span class="hidden sm:inline-block text-[11px] font-medium text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">ÖZBEN PDR</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- API Key Butonu -->
+                <button onclick="toggleWidget('api')" id="api-status-btn" class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-amber-50 text-amber-700 border border-amber-200/60 hover:bg-amber-100 flex items-center gap-1.5">
+                    <i class="fa-solid fa-key text-[10px]"></i>
+                    <span id="api-status-text">AI Bağla</span>
+                </button>
+
+                <!-- Görünüm Değiştirici -->
+                <div class="flex bg-slate-100/80 p-1 rounded-full border border-slate-200/60">
+                    <button onclick="switchView('student')" id="btn-student" class="px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-300 bg-white text-slate-800 shadow-sm">
+                        Öğrenci
+                    </button>
+                    <button onclick="switchView('teacher')" id="btn-teacher" class="px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-300 text-slate-500 hover:text-slate-800">
+                        PDR Paneli
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- API KEY MODALI -->
+    <div id="api-widget" class="hidden fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-strong rounded-3xl p-6 max-w-md w-full shadow-2xl msg-anim">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-slate-800 text-base">Gemini Yapay Zekâ Bağlantısı</h3>
+                <button onclick="toggleWidget('api')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                ÖZBEN'in seninle gerçek bir insan gibi sohbet edebilmesi için Google AI Studio'dan aldığın <strong>Gemini API Key</strong>'i aşağıya yapıştır. Anahtar sadece senin tarayıcında saklanır.
+            </p>
+            <input type="password" id="api-key-input" placeholder="AIzaSy..." class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 text-sm mb-3 focus:outline-none focus:border-rose-500">
+            <div class="flex gap-2">
+                <button onclick="saveApiKey()" class="flex-1 bg-gradient-to-tr from-[#E30613] to-rose-500 text-white font-semibold text-xs py-3 rounded-2xl shadow-sm hover:opacity-95 transition">
+                    Bağlantıyı Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANA İÇERİK -->
+    <main class="flex-1 relative overflow-hidden">
+
+        <!-- 1. ÖĞRENCİ ARAYÜZÜ -->
+        <section id="student-view" class="h-full flex flex-col max-w-3xl mx-auto px-4 py-3 md:py-4">
+            
+            <!-- Üst Bilgi & Çalışan Araç Butonları -->
+            <div class="glass rounded-3xl p-3 mb-3 flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-[#E30613] flex items-center justify-center text-white text-base shadow-md shadow-rose-200">
+                            <i class="fa-solid fa-sparkles"></i>
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-white rounded-full"></span>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-slate-800 text-sm tracking-tight">ÖZBEN</h2>
+                        <p class="text-[11px] text-slate-400 font-medium">Senin alanın • Yargı yok</p>
+                    </div>
+                </div>
+                
+                <!-- İnteraktif Araçlar -->
+                <div class="flex items-center gap-1.5">
+                    <button onclick="toggleWidget('breathing')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 px-3 py-1.5 rounded-full font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-wind"></i> Nefes
+                    </button>
+                    <button onclick="toggleWidget('pomodoro')" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-3 py-1.5 rounded-full font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-clock"></i> Odak
+                    </button>
+                    <button onclick="toggleWidget('journal')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-full font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-feather"></i> İç Dök
+                    </button>
+                </div>
+            </div>
+
+            <!-- ARAÇ 1: NEFES EGZERSİZİ -->
+            <div id="breathing-widget" class="hidden glass-strong rounded-3xl p-5 mb-3 text-center relative msg-anim">
+                <button onclick="toggleWidget('breathing')" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-rose-500">4-7-8 Sakinleşme</span>
+                <h3 class="font-bold text-slate-800 text-sm mt-0.5 mb-4" id="breath-instruction">Nefes al, tut ve yavaşça bırak</h3>
+                <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-rose-400 to-[#E30613] mx-auto flex items-center justify-center breathe-orb mb-2">
+                    <span class="text-white font-semibold text-xs">Ritim</span>
+                </div>
+            </div>
+
+            <!-- ARAÇ 2: ÇALIŞAN POMODORO ODAK SAYACI -->
+            <div id="pomodoro-widget" class="hidden glass-strong rounded-3xl p-5 mb-3 text-center relative msg-anim">
+                <button onclick="toggleWidget('pomodoro')" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-500">Mikro Odak Modu</span>
+                <div class="text-3xl font-bold text-slate-800 my-2 tracking-wider" id="pomo-timer">15:00</div>
+                <p class="text-[11px] text-slate-400 mb-3">Sadece 15 dakika odaklan, gerisini düşünme.</p>
+                <div class="flex justify-center gap-2">
+                    <button onclick="startPomo()" id="pomo-start-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-full transition">
+                        Başlat
+                    </button>
+                    <button onclick="resetPomo()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-4 py-2 rounded-full transition">
+                        Sıfırla
+                    </button>
+                </div>
+            </div>
+
+            <!-- ARAÇ 3: ÇALIŞAN ZİHİN DEFTERİ (YAZ VE YOK ET) -->
+            <div id="journal-widget" class="hidden glass-strong rounded-3xl p-5 mb-3 relative msg-anim">
+                <button onclick="toggleWidget('journal')" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-600">Zihin Boşaltma Alanı</span>
+                <p class="text-xs text-slate-500 mt-0.5 mb-2">Kafanı kurcalayan her şeyi buraya yaz. Kaydedilmez, kimse görmez.</p>
+                <textarea id="journal-text" rows="2" placeholder="İçinden geçenleri sansürsüzce dök..." class="w-full bg-white/80 border border-slate-200 rounded-2xl p-3 text-xs text-slate-700 focus:outline-none focus:border-emerald-500 mb-2"></textarea>
+                <button onclick="clearJournal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 rounded-xl transition">
+                    <i class="fa-solid fa-fire mr-1"></i> Yazdıklarımı Yak ve Zihnimi Hafiflet
+                </button>
+            </div>
+
+            <!-- SOHBET AKIŞI -->
+            <div id="chat-messages" class="flex-1 glass rounded-3xl p-4 md:p-5 overflow-y-auto space-y-3.5 mb-3">
+                <div class="flex items-end gap-2.5 msg-anim">
+                    <div class="w-7 h-7 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold flex-shrink-0">Ö</div>
+                    <div class="bg-white/90 border border-slate-100 text-slate-700 px-4 py-3 rounded-2xl rounded-bl-sm max-w-[82%] text-sm leading-relaxed shadow-sm">
+                        Selam! Bugün kafanı kurcalayan, seni yoran ya da sadece paylaşmak istediğin bir şey var mı? Buradayım.
+                    </div>
+                </div>
+            </div>
+
+            <!-- HIZLI KONULAR / RUH HALİ -->
+            <div class="flex gap-2 overflow-x-auto pb-2 px-1 text-xs">
+                <button onclick="sendQuickMsg('Naber, nasıl gidiyor?')" class="glass hover:bg-white text-slate-600 hover:text-rose-600 px-3 py-1.5 rounded-full whitespace-nowrap transition font-medium">
+                    👋 Naber?
+                </button>
+                <button onclick="sendQuickMsg('Sınav stresiyle başa çıkamıyorum, çok gerildim')" class="glass hover:bg-white text-slate-600 hover:text-rose-600 px-3 py-1.5 rounded-full whitespace-nowrap transition font-medium">
+                    ✨ Sınav kaygısı
+                </button>
+                <button onclick="sendQuickMsg('Bugün hiç ders çalışasım yok, odaklanamıyorum')" class="glass hover:bg-white text-slate-600 hover:text-rose-600 px-3 py-1.5 rounded-full whitespace-nowrap transition font-medium">
+                    🔋 Odaklanamıyorum
+                </button>
+                <button onclick="sendQuickMsg('Çok yorgun hissediyorum, zihnim dolu')" class="glass hover:bg-white text-slate-600 hover:text-rose-600 px-3 py-1.5 rounded-full whitespace-nowrap transition font-medium">
+                    🌙 Çok yorgunum
+                </button>
+            </div>
+
+            <!-- MESAJ YAZMA ALANI -->
+            <div class="glass-strong rounded-full p-1.5 pl-5 flex items-center gap-2 shadow-md">
+                <input type="text" id="user-input" onkeypress="handleKeyPress(event)" placeholder="ÖZBEN'e bir şeyler yaz..." class="flex-1 bg-transparent text-sm text-slate-700 placeholder-slate-400 focus:outline-none">
+                <button onclick="sendMessage()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-[#E30613] to-rose-500 hover:opacity-95 text-white transition shadow-sm shadow-rose-200 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-arrow-up text-sm"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. PDR ÖĞRETMEN PANELİ -->
+        <section id="teacher-view" class="hidden h-full overflow-y-auto px-4 md:px-8 py-5 max-w-6xl mx-auto space-y-5">
+            
+            <div class="glass rounded-3xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-500">Proaktif Gözlem Sistemi</span>
+                    <h2 class="text-xl font-bold text-slate-800 tracking-tight">PDR Rehberlik Kontrol Paneli</h2>
+                </div>
+                
+                <div class="flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full border border-slate-200/60">
+                    <button onclick="setObservationWindow(4)" id="mode-4day" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-rose-600 shadow-sm">
+                        Normal Dönem (4 Gün)
+                    </button>
+                    <button onclick="setObservationWindow(7)" id="mode-7day" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-500 hover:text-slate-800">
+                        Sınav Haftası (7 Gün)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="glass rounded-3xl p-5">
+                    <p class="text-xs text-slate-400 font-medium">Aktif Öğrenci</p>
+                    <p class="text-2xl font-bold text-slate-800 mt-1">428</p>
+                </div>
+                <div class="glass rounded-3xl p-5">
+                    <p class="text-xs text-slate-400 font-medium">Etkileşim Oranı</p>
+                    <p class="text-2xl font-bold text-emerald-500 mt-1">%89.4</p>
+                </div>
+                <div class="glass rounded-3xl p-5">
+                    <p class="text-xs text-slate-400 font-medium">Kronik Risk Uyarısı</p>
+                    <p class="text-2xl font-bold text-rose-600 mt-1">3 Öğrenci</p>
+                </div>
+                <div class="glass rounded-3xl p-5">
+                    <p class="text-xs text-slate-400 font-medium">Filtrelenen Anlık Kaygı</p>
+                    <p class="text-2xl font-bold text-slate-600 mt-1">14 Öğrenci</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="lg:col-span-2 glass rounded-3xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-800 text-sm">Hareketli Ortalama Stres Trendi</h3>
+                        <span class="text-[11px] font-semibold bg-rose-50 text-rose-600 px-3 py-1 rounded-full" id="graph-indicator">
+                            4 Günlük Pencere Aktif
+                        </span>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="stressChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass rounded-3xl p-6 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 text-sm">Erken Uyarılar</h3>
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full">KVKK Gizli</span>
+                    </div>
+                    
+                    <div class="space-y-3 flex-1 overflow-y-auto">
+                        <div class="p-4 bg-white/80 border border-rose-100 rounded-2xl shadow-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Öğrenci #8492</span>
+                                <span class="bg-rose-50 text-rose-600 text-[10px] font-bold px-2.5 py-0.5 rounded-full">4 Gün Sürekli</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">11-B Sınıfı • Yoğun YKS Kaygısı</p>
+                            <button onclick="alert('Görüşme daveti öğrenciye iletildi.')" class="w-full mt-3 bg-rose-50 hover:bg-[#E30613] text-rose-600 hover:text-white text-xs font-semibold py-2 rounded-xl transition-all">
+                                Görüşme Talebi Oluştur
+                            </button>
+                        </div>
+
+                        <div class="p-4 bg-white/80 border border-rose-100 rounded-2xl shadow-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-800">Öğrenci #3104</span>
+                                <span class="bg-rose-50 text-rose-600 text-[10px] font-bold px-2.5 py-0.5 rounded-full">5 Gün Sürekli</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">10-A Sınıfı • Akademik Tükenmişlik</p>
+                            <button onclick="alert('Görüşme daveti öğrenciye iletildi.')" class="w-full mt-3 bg-rose-50 hover:bg-[#E30613] text-rose-600 hover:text-white text-xs font-semibold py-2 rounded-xl transition-all">
+                                Görüşme Talebi Oluştur
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- API ANAHTARI YÖNETİMİ ---
+        let GEMINI_API_KEY = localStorage.getItem('ozben_gemini_key') || '';
+        let chatHistory = [];
+
+        window.onload = () => {
+            if(GEMINI_API_KEY) {
+                document.getElementById('api-key-input').value = GEMINI_API_KEY;
+                updateApiStatus(true);
+            }
+        };
+
+        function saveApiKey() {
+            const val = document.getElementById('api-key-input').value.trim();
+            GEMINI_API_KEY = val;
+            localStorage.setItem('ozben_gemini_key', val);
+            updateApiStatus(!!val);
+            toggleWidget('api');
+        }
+
+        function updateApiStatus(connected) {
+            const btn = document.getElementById('api-status-btn');
+            const text = document.getElementById('api-status-text');
+            if(connected) {
+                btn.className = "px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center gap-1.5";
+                text.innerText = "AI Aktif";
+            } else {
+                btn.className = "px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-amber-50 text-amber-700 border border-amber-200/60 hover:bg-amber-100 flex items-center gap-1.5";
+                text.innerText = "AI Bağla";
+            }
+        }
+
+        // --- WIDGET KONTROLÜ ---
+        function toggleWidget(id) {
+            const widgets = ['breathing', 'pomodoro', 'journal'];
+            if (widgets.includes(id)) {
+                widgets.forEach(w => {
+                    if (w !== id) document.getElementById(w + '-widget').classList.add('hidden');
+                });
+            }
+            const el = document.getElementById(id + '-widget');
+            el.classList.toggle('hidden');
+        }
+
+        // --- ÇALIŞAN POMODORO SAYACI ---
+        let pomoSeconds = 15 * 60;
+        let pomoInterval = null;
+
+        function startPomo() {
+            const btn = document.getElementById('pomo-start-btn');
+            if(pomoInterval) {
+                clearInterval(pomoInterval);
+                pomoInterval = null;
+                btn.innerText = "Devam Et";
+                return;
+            }
+            btn.innerText = "Duraklat";
+            pomoInterval = setInterval(() => {
+                if(pomoSeconds <= 0) {
+                    clearInterval(pomoInterval);
+                    pomoInterval = null;
+                    btn.innerText = "Başlat";
+                    addMessage("15 dakikalık odak süreni tamamladın! Harika iş çıkardın, şimdi kısa bir nefes molası ver.", "ozben");
+                    return;
+                }
+                pomoSeconds--;
+                const m = Math.floor(pomoSeconds / 60).toString().padStart(2, '0');
+                const s = (pomoSeconds % 60).toString().padStart(2, '0');
+                document.getElementById('pomo-timer').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function resetPomo() {
+            clearInterval(pomoInterval);
+            pomoInterval = null;
+            pomoSeconds = 15 * 60;
+            document.getElementById('pomo-timer').innerText = "15:00";
+            document.getElementById('pomo-start-btn').innerText = "Başlat";
+        }
+
+        // --- ÇALIŞAN ZİHİN DEFTERİ ---
+        function clearJournal() {
+            const area = document.getElementById('journal-text');
+            if(!area.value.trim()) return;
+            area.value = '';
+            toggleWidget('journal');
+            addMessage("Zihnindekileri kağıda döküp yaktın. Biraz daha hafiflemiş hissediyor musun?", "ozben");
+        }
+
+        // --- GÖRÜNÜM DEĞİŞTİRİCİ ---
+        function switchView(view) {
+            const studentView = document.getElementById('student-view');
+            const teacherView = document.getElementById('teacher-view');
+            const btnStudent = document.getElementById('btn-student');
+            const btnTeacher = document.getElementById('btn-teacher');
+
+            if(view === 'student') {
+                studentView.classList.remove('hidden');
+                teacherView.classList.add('hidden');
+                btnStudent.className = "px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-300 bg-white text-slate-800 shadow-sm";
+                btnTeacher.className = "px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-300 text-slate-500 hover:text-slate-800";
+            } else {
+                studentView.classList.add('hidden');
+                teacherView.classList.remove('hidden');
+                btnTeacher.className = "px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-300 bg-white text-slate-800 shadow-sm";
+                btnStudent.className = "px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-300 text-slate-500 hover:text-slate-800";
+                initChart();
+            }
+        }
+
+        // --- GERÇEK GEMINI AI SOHBET MOTORU ---
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const text = input.value.trim();
+            if(!text) return;
+
+            addMessage(text, 'user');
+            input.value = '';
+            showTypingIndicator();
+
+            // Eğer API Key girilmişse gerçek Gemini API'ye bağlan
+            if (GEMINI_API_KEY) {
+                try {
+                    const systemPrompt = `Sen "ÖZBEN" adında, MEB liselerinde okuyan öğrencilerle konuşan gerçek bir insan gibisin. Asla bir yapay zekâ veya robot gibi konuşma.
+                    Kurallar:
+                    1. Tamamen doğal, samimi, günlük konuşma diliyle (Türkçe) konuş. Karşındakine lise öğrencisi bir arkadaşın/abinin/ablanın tonuyla yaklaş.
+                    2. KESINLIKLE YASAK: "Seni çok iyi anlıyorum", "Harika bir soru", "Nasıl yardımcı olabilirim", "Seni dinliyorum" gibi yapay zekâ kalıplarını asla kullanma.
+                    3. Gündelik Selamlaşmalar ("naber", "selam"): Robot gibi "İyiyim teşekkürler" deme. Doğal tepki ver (Örn: "Valla koşturmaca, sen napan nasıl gidiyor?").
+                    4. Stres veya Yorgunluk Durumu: Yorgunluk veya sınav kaygısı belirttiğinde insan gibi rahatlatıcı şeyler öner (nefes egzersizi, 15 dakikalık mikro-hedef, 10 dakika yürüyüş).
+                    5. Maksimum 2-3 cümle yaz, kısa ve samimi ol.`;
+
+                    chatHistory.push({ role: "user", parts: [{ text: text }] });
+
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            system_instruction: { parts: [{ text: systemPrompt }] },
+                            contents: chatHistory
+                        })
+                    });
+
+                    const data = await response.json();
+                    removeTypingIndicator();
+
+                    if (data.candidates && data.candidates[0].content) {
+                        const aiReply = data.candidates[0].content.parts[0].text;
+                        chatHistory.push({ role: "model", parts: [{ text: aiReply }] });
+                        addMessage(aiReply, 'ozben');
+                    } else {
+                        addMessage("Bağlantıda ufak bir takılma oldu, API anahtarını kontrol eder misin?", 'ozben');
+                    }
+                } catch (error) {
+                    removeTypingIndicator();
+                    addMessage("Şu an sunucuya ulaşamıyorum, internet veya API anahtarını kontrol edebilirsin.", 'ozben');
+                }
+            } else {
+                // API Key henüz girilmemişse akıllı yedek motor çalışır ve API bağlantısını hatırlatır
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    const reply = generateFallbackReply(text);
+                    addMessage(reply, 'ozben');
+                }, 600);
+            }
+        }
+
+        function generateFallbackReply(input) {
+            const lower = input.toLowerCase();
+            if (lower.includes('naber') || lower.includes('selam') || lower.includes('merhaba')) {
+                return "Valla koşturmaca devam ediyor, sen napan nasıl gidiyor gün? (Not: Gerçek yapay zekâ sohbeti için sağ üstteki 'AI Bağla' butonundan Gemini API anahtarını girebilirsin.)";
+            }
+            if (lower.includes('sınav') || lower.includes('yks') || lower.includes('lgs')) {
+                return "Sınav kaygısı bastırdığında hedefin tamamına odaklanmak yorar. Yukarıdaki 'Odak' sayacını açıp sadece 15 dakikalık tek bir test çözmeyi deneyelim mi?";
+            }
+            if (lower.includes('yorgun') || lower.includes('stres') || lower.includes('dolu')) {
+                return "Zihnin epey dolmuş belli ki. Yukarıdan 'Nefes' egzersizini açıp 1 dakika ritme odaklan ya da 'İç Dök' kutusuna kafandakileri yazıp rahatla.";
+            }
+            return "Seni dinliyorum. Şu an seni en çok yoran tek konuyu seçip üzerine konuşalım mı? (Tam yapay zekâ yanıtları için sağ üstten 'AI Bağla'yı kullanabilirsin.)";
+        }
+
+        function handleKeyPress(e) { if(e.key === 'Enter') sendMessage(); }
+        function sendQuickMsg(msg) { document.getElementById('user-input').value = msg; sendMessage(); }
+
+        function addMessage(text, sender) {
+            const container = document.getElementById('chat-messages');
+            const isUser = sender === 'user';
+            
+            const msgHtml = `
+                <div class="flex items-end gap-2.5 msg-anim ${isUser ? 'flex-row-reverse' : ''}">
+                    <div class="w-7 h-7 rounded-xl ${isUser ? 'bg-slate-800 text-white' : 'bg-rose-100 text-rose-600'} flex items-center justify-center text-xs font-bold flex-shrink-0">
+                        ${isUser ? 'S' : 'Ö'}
+                    </div>
+                    <div class="${isUser ? 'bg-gradient-to-tr from-[#E30613] to-rose-500 text-white rounded-br-sm shadow-sm shadow-rose-200' : 'bg-white/90 border border-slate-100 text-slate-700 rounded-bl-sm shadow-sm'} px-4 py-3 rounded-2xl max-w-[82%] text-sm leading-relaxed">
+                        ${text}
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', msgHtml);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('chat-messages');
+            const html = `
+                <div id="typing-indicator" class="flex items-end gap-2.5 msg-anim">
+                    <div class="w-7 h-7 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold flex-shrink-0">Ö</div>
+                    <div class="bg-white/90 border border-slate-100 px-4 py-3.5 rounded-2xl rounded-bl-sm shadow-sm flex gap-1">
+                        <span class="w-1.5 h-1.5 bg-rose-400 rounded-full typing-dot"></span>
+                        <span class="w-1.5 h-1.5 bg-rose-400 rounded-full typing-dot"></span>
+                        <span class="w-1.5 h-1.5 bg-rose-400 rounded-full typing-dot"></span>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const el = document.getElementById('typing-indicator');
+            if(el) el.remove();
+        }
+
+        // --- PDR GRAFİK ---
+        let chartInstance = null;
+        let currentWindow = 4;
+
+        function setObservationWindow(days) {
+            currentWindow = days;
+            document.getElementById('mode-4day').className = days === 4 ? "px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-rose-600 shadow-sm" : "px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-500 hover:text-slate-800";
+            document.getElementById('mode-7day').className = days === 7 ? "px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-rose-600 shadow-sm" : "px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-500 hover:text-slate-800";
+            document.getElementById('graph-indicator').innerText = days === 4 ? "4 Günlük Pencere Aktif" : "7 Günlük (Sınav Haftası) Aktif";
+            initChart();
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('stressChart');
+            if(!ctx) return;
+            if(chartInstance) chartInstance.destroy();
+
+            const rawData = [45, 82, 40, 88, 90, 85, 87];
+            const movingAvg = currentWindow === 4 ? [50, 60, 55, 75, 82, 86, 88] : [45, 48, 52, 58, 62, 68, 71];
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1. Gün', '2. Gün', '3. Gün', '4. Gün', '5. Gün', '6. Gün', '7. Gün'],
+                    datasets: [
+                        {
+                            label: 'Anlık Stres',
+                            data: rawData,
+                            borderColor: '#cbd5e1',
+                            borderDash: [4, 4],
+                            borderWidth: 2,
+                            pointRadius: 3,
+                            fill: false,
+                            tension: 0.4
+                        },
+                        {
+                            label: `Hareketli Ortalama (${currentWindow} Gün)`,
+                            data: movingAvg,
+                            borderColor: '#E30613',
+                            backgroundColor: 'rgba(227, 6, 19, 0.06)',
+                            fill: true,
+                            tension: 0.45,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#E30613',
+                            pointRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 6 } } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { min: 0, max: 100, grid: { color: 'rgba(226, 232, 240, 0.5)' } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

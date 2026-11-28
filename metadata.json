@@ -1,0 +1,8 @@
+{
+  "name": "ÖZBEN — Öğrenci Destek ve PDR Ekosistemi",
+  "description": "MEB lise öğrencileri için yargısız yapay zeka destekli rehberlik arkadaşı ve hareketli ortalama stres takipli PDR analiz paneli.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
