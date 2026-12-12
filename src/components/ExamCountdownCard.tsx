@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarDays, Plus, Trash2, X } from 'lucide-react';
 import type { ExamCategory, UpcomingExam } from '../types';
 
 interface ExamCountdownCardProps {
   exams: UpcomingExam[];
+  defaultCategory?: ExamCategory;
+  activeFilterLabel?: string;
+  onResetFilter?: () => void;
   onAddExam: (title: string, date: string, category: ExamCategory) => Promise<void>;
   onDeleteExam: (examId: string) => Promise<void>;
   onAskExamPlan: (examTitle: string, daysLeft: number) => void;
@@ -29,6 +32,9 @@ function getCalmPhaseHint(daysLeft: number): string {
 
 export function ExamCountdownCard({
   exams,
+  defaultCategory = 'Okul Sınavı',
+  activeFilterLabel,
+  onResetFilter,
   onAddExam,
   onDeleteExam,
   onAskExamPlan,
@@ -40,7 +46,11 @@ export function ExamCountdownCard({
     d.setDate(d.getDate() + 10);
     return d.toISOString().slice(0, 10);
   });
-  const [category, setCategory] = useState<ExamCategory>('Okul Sınavı');
+  const [category, setCategory] = useState<ExamCategory>(defaultCategory);
+
+  useEffect(() => {
+    setCategory(defaultCategory);
+  }, [defaultCategory]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,9 +120,22 @@ export function ExamCountdownCard({
       )}
 
       {exams.length === 0 ? (
-        <p className="text-xs text-slate-500 py-4 text-center border border-dashed border-slate-200 rounded-2xl">
-          Kayıtlı sınav yok. Sınava kaç gün kaldığını buradan takip edebilirsin.
-        </p>
+        <div className="py-5 px-4 text-center border border-dashed border-slate-200 rounded-2xl space-y-2">
+          <p className="text-xs text-slate-500">
+            {activeFilterLabel
+              ? `${activeFilterLabel} kategorisinde yaklaşan sınav bulunmuyor.`
+              : 'Kayıtlı sınav yok. Sınava kaç gün kaldığını buradan takip edebilirsin.'}
+          </p>
+          {activeFilterLabel && onResetFilter && (
+            <button
+              type="button"
+              onClick={onResetFilter}
+              className="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+            >
+              Tüm sınavları göster
+            </button>
+          )}
+        </div>
       ) : (
         <ul className="space-y-2">
           {exams.map((exam) => {
