@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { BreathingPacer } from './BreathingPacer';
+import { OzbenMascot, type MascotMood } from './OzbenMascot';
 import { detectCasualChatIntent } from '../utils/chatTopicDetector';
 import type {
   ChatMode,
@@ -63,6 +64,32 @@ const CASUAL_QUICK_PROMPTS = [
   { label: 'Kafa Dağıtma', message: 'Ders falan konuşmayalım, bugün okul dışında nelerle uğraşıyorsun?' },
 ];
 
+const MASCOT_MOOD_OPTIONS: Array<{
+  key: MascotMood;
+  label: string;
+  headline: string;
+  subline: string;
+}> = [
+  {
+    key: 'happy',
+    label: 'Mutlu',
+    headline: 'Keyfin yerindeyse ne güzel.',
+    subline: 'İstersen havadan sudan konuşalım, istersen günü birlikte planlayalım.',
+  },
+  {
+    key: 'thoughtful',
+    label: 'Düşünceli',
+    headline: 'Acelen yok, yanındayım.',
+    subline: 'Kafanı kurcalayanları tek tek konuşup hafifletebiliriz.',
+  },
+  {
+    key: 'motivating',
+    label: 'Motive',
+    headline: 'Bugünlük küçük adımlar yeter.',
+    subline: '5 dakika başlamak, hiç başlamamaktan her zaman büyüktür.',
+  },
+];
+
 export function StudentSpace({
   studentState,
   studentOptions,
@@ -79,9 +106,9 @@ export function StudentSpace({
 }: StudentSpaceProps) {
   const [chatInput, setChatInput] = useState('');
   const [chatMode, setChatMode] = useState<ChatMode>('auto');
+  const [manualMascotMood, setManualMascotMood] = useState<MascotMood | null>(null);
   const [failedMessage, setFailedMessage] = useState<{ text: string; mode: ChatMode } | null>(null);
   const [addedSuggestions, setAddedSuggestions] = useState<Record<string, boolean>>({});
-  const [deskImgFailed, setDeskImgFailed] = useState(false);
 
   const [activeInlineWidget, setActiveInlineWidget] = useState<
     'breathing' | 'pomodoro' | 'journal' | null
@@ -104,6 +131,7 @@ export function StudentSpace({
   useEffect(() => {
     setLocalReflections([]);
     setFailedMessage(null);
+    setManualMascotMood(null);
   }, [selectedStudentId]);
 
   useEffect(() => {
@@ -137,6 +165,7 @@ export function StudentSpace({
   }, [pomoRunning, pomoDurationMins]);
 
   const toggleInlineWidget = (widget: 'breathing' | 'pomodoro' | 'journal') => {
+    setManualMascotMood(null);
     setActiveInlineWidget((prev) => (prev === widget ? null : widget));
   };
 
@@ -175,6 +204,7 @@ export function StudentSpace({
   };
 
   const dispatchChatMessage = async (text: string, modeOverride?: ChatMode, restoreInputOnFail = false) => {
+    setManualMascotMood(null);
     const targetMode = modeOverride ?? resolveEffectiveMode(text);
     const ok = await onSendMessage(text, targetMode);
     if (ok) {
@@ -320,6 +350,46 @@ export function StudentSpace({
       ? (gradesList.reduce((acc, g) => acc + g.score, 0) / gradesList.length).toFixed(1)
       : null;
 
+  const lastAssistantMsg = [...studentState.chatHistory]
+    .reverse()
+    .find((m) => m.role === 'assistant');
+
+  const derivedMascotMood: MascotMood = (() => {
+    if (isSending || activeInlineWidget === 'journal' || activeInlineWidget === 'breathing') {
+      return 'thoughtful';
+    }
+    if (studentState.encouragementBanner || activeInlineWidget === 'pomodoro') {
+      return 'motivating';
+    }
+    if (lastAssistantMsg?.isCrisisMode) {
+      return 'thoughtful';
+    }
+    if (lastAssistantMsg?.recommendedTool === 'micro_goal') {
+      return 'motivating';
+    }
+    if (chatMode === 'casual_chat') {
+      return 'happy';
+    }
+    if (studentState.currentMood === 'enerjik') {
+      return 'motivating';
+    }
+    if (studentState.currentMood === 'sakin') {
+      return 'happy';
+    }
+    return 'thoughtful';
+  })();
+
+  const activeMascotMood: MascotMood = manualMascotMood ?? derivedMascotMood;
+  const activeMascotCopy =
+    MASCOT_MOOD_OPTIONS.find((item) => item.key === activeMascotMood) ??
+    MASCOT_MOOD_OPTIONS[2];
+
+  const handleCycleMascotMood = () => {
+    const order: MascotMood[] = ['happy', 'thoughtful', 'motivating'];
+    const nextIdx = (order.indexOf(activeMascotMood) + 1) % order.length;
+    setManualMascotMood(order[nextIdx]);
+  };
+
   return (
     <div className="max-w-[1160px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-6 items-start">
@@ -332,9 +402,13 @@ export function StudentSpace({
           <div className="glass-surface rounded-3xl p-4 space-y-3 shrink-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-[#E30613] flex items-center justify-center text-white text-sm font-bold shadow-sm shadow-rose-200 shrink-0">
-                  Ö
-                </div>
+                <OzbenMascot
+                  variant="avatar"
+                  mood={activeMascotMood}
+                  sizeClass="w-11 h-11"
+                  className="rounded-2xl"
+                  alt="ÖZBEN maskotu"
+                />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-bold text-slate-900 text-base tracking-tight">
@@ -425,7 +499,10 @@ export function StudentSpace({
                       <button
                         key={m.key}
                         type="button"
-                        onClick={() => onMoodChange(m.key)}
+                        onClick={() => {
+                          setManualMascotMood(null);
+                          void onMoodChange(m.key);
+                        }}
                         className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
                             ? 'bg-white text-rose-600 shadow-sm'
@@ -609,8 +686,9 @@ export function StudentSpace({
 
           {/* Chat Message Stream (never collapses below 240px) */}
           <div className="flex-1 min-h-[240px] glass-surface rounded-3xl p-5 overflow-y-auto space-y-4">
-            {studentState.chatHistory.map((msg) => {
+            {studentState.chatHistory.map((msg, idx) => {
               const isUser = msg.role === 'user';
+              const isLatestMsg = idx === studentState.chatHistory.length - 1;
               return (
                 <div
                   key={msg.id}
@@ -618,15 +696,19 @@ export function StudentSpace({
                     isUser ? 'flex-row-reverse' : ''
                   }`}
                 >
-                  <div
-                    className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
-                      isUser
-                        ? 'bg-slate-800 text-white'
-                        : 'bg-rose-100 text-rose-600'
-                    }`}
-                  >
-                    {isUser ? studentState.name.charAt(0) : 'Ö'}
-                  </div>
+                  {isUser ? (
+                    <div className="w-7 h-7 rounded-xl bg-slate-800 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                      {studentState.name.charAt(0)}
+                    </div>
+                  ) : (
+                    <OzbenMascot
+                      variant="avatar"
+                      mood={isLatestMsg ? activeMascotMood : 'happy'}
+                      sizeClass="w-8 h-8"
+                      className="rounded-xl"
+                      alt="ÖZBEN"
+                    />
+                  )}
 
                   <div
                     className={`max-w-[82%] sm:max-w-[76%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
@@ -657,9 +739,13 @@ export function StudentSpace({
 
             {localReflections.map((refMsg) => (
               <div key={refMsg.id} className="flex items-end gap-2.5 msg-enter">
-                <div className="w-7 h-7 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold shrink-0">
-                  Ö
-                </div>
+                <OzbenMascot
+                  variant="avatar"
+                  mood="motivating"
+                  sizeClass="w-8 h-8"
+                  className="rounded-xl"
+                  alt="ÖZBEN"
+                />
                 <div className="max-w-[82%] sm:max-w-[76%] rounded-2xl rounded-bl-sm px-4 py-3 text-sm leading-relaxed shadow-sm bg-white/95 border border-slate-100 text-slate-700">
                   <p>{refMsg.text}</p>
                   <div className="mt-1.5 text-[10px] tabular-nums text-slate-400">
@@ -671,9 +757,13 @@ export function StudentSpace({
 
             {isSending && (
               <div className="flex items-end gap-2.5 msg-enter" aria-label="ÖZBEN yazıyor">
-                <div className="w-7 h-7 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold shrink-0">
-                  Ö
-                </div>
+                <OzbenMascot
+                  variant="avatar"
+                  mood="thoughtful"
+                  sizeClass="w-8 h-8"
+                  className="rounded-xl"
+                  alt="ÖZBEN düşünüyor"
+                />
                 <div className="bg-white/95 border border-slate-100 px-4 py-3.5 rounded-2xl rounded-bl-sm shadow-sm flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 bg-rose-400 rounded-full typing-dot" />
                   <span className="w-1.5 h-1.5 bg-rose-400 rounded-full typing-dot" />
@@ -753,27 +843,50 @@ export function StudentSpace({
           </div>
         </section>
 
-        {/* Right Sidebar: Calm Desk Card + Micro-Goals + Soothing Shortcuts */}
+        {/* Right Sidebar: ÖZBEN Mascot Card + Other Tabs + Soothing Shortcuts */}
         <aside className="space-y-5">
-          <div className="relative overflow-hidden rounded-3xl border border-white/90 shadow-sm bg-slate-800 aspect-[16/9]">
-            {!deskImgFailed ? (
-              <img
-                src="/src/assets/images/calm_study_desk_1795861742719.jpg"
-                alt="Güneş ışığı alan sakin bir çalışma masası"
-                referrerPolicy="no-referrer"
-                onError={() => setDeskImgFailed(true)}
-                className="w-full h-full object-cover"
+          <div className="glass-surface rounded-3xl p-4 space-y-3">
+            <div className="flex items-center gap-3.5">
+              <OzbenMascot
+                variant="portrait"
+                mood={activeMascotMood}
+                sizeClass="w-24 h-24"
+                className="rounded-2xl"
+                onClick={handleCycleMascotMood}
+                alt="ÖZBEN yol arkadaşın"
               />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-slate-800 via-slate-900 to-black" />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent flex flex-col justify-end p-5">
-              <p className="text-sm font-semibold text-white">
-                Bugünlük küçük adımlar yeter.
-              </p>
-              <p className="text-xs text-slate-200 mt-1">
-                5 dakika başlamak, hiç başlamamaktan her zaman büyüktür.
-              </p>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-900 leading-snug">
+                  {activeMascotCopy.headline}
+                </p>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  {activeMascotCopy.subline}
+                </p>
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label="ÖZBEN maskot ifadesi"
+              className="grid grid-cols-3 gap-1 p-1 bg-slate-100/80 rounded-xl border border-slate-200/60"
+            >
+              {MASCOT_MOOD_OPTIONS.map((opt) => {
+                const selected = activeMascotMood === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => setManualMascotMood(opt.key)}
+                    className={`py-1.5 px-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                      selected
+                        ? 'bg-white text-rose-600 shadow-sm font-semibold'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

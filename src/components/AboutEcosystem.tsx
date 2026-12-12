@@ -1,3 +1,5 @@
+import { OzbenMascot } from './OzbenMascot';
+
 interface AboutEcosystemProps {
   onNavigateStudent: () => void;
   onNavigateTeacher: () => void;
@@ -32,30 +34,40 @@ export function AboutEcosystem({
 }: AboutEcosystemProps) {
   return (
     <div className="max-w-[1080px] mx-auto px-6 py-10 space-y-10">
-      <div className="border-b border-slate-200 pb-8">
-        <h1 className="text-3xl font-bold text-slate-900 text-balance max-w-2xl">
-          Öğrenci için yargısız bir eşlikçi, PDR servisi için erken uyarı pusulası.
-        </h1>
-        <p className="text-base text-slate-600 mt-3 max-w-2xl leading-relaxed">
-          ÖZBEN, MEB liselerindeki öğrencilerin günlük sınav kaygısı ve tükenmişlikle baş etmesine destek olmak için iki ayrı arayüzü tek ekosistemde buluşturur.
-        </p>
+      <div className="border-b border-slate-200 pb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 text-balance max-w-2xl">
+            Öğrenci için yargısız bir eşlikçi, PDR servisi için erken uyarı pusulası.
+          </h1>
+          <p className="text-base text-slate-600 mt-3 max-w-2xl leading-relaxed">
+            ÖZBEN, MEB liselerindeki öğrencilerin günlük sınav kaygısı ve tükenmişlikle baş etmesine destek olmak için iki ayrı arayüzü tek ekosistemde buluşturur.
+          </p>
 
-        <div className="flex flex-wrap items-center gap-3 mt-6">
-          <button
-            type="button"
-            onClick={onNavigateStudent}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#E30613] rounded-lg hover:bg-[#b8040f] transition-colors cursor-pointer"
-          >
-            Öğrenci Alanına Geç
-          </button>
-          <button
-            type="button"
-            onClick={onNavigateTeacher}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-          >
-            PDR Panelini İncele
-          </button>
+          <div className="flex flex-wrap items-center gap-3 mt-6">
+            <button
+              type="button"
+              onClick={onNavigateStudent}
+              className="px-4 py-2 text-sm font-medium text-white bg-[#E30613] rounded-lg hover:bg-[#b8040f] transition-colors cursor-pointer"
+            >
+              Öğrenci Alanına Geç
+            </button>
+            <button
+              type="button"
+              onClick={onNavigateTeacher}
+              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              PDR Panelini İncele
+            </button>
+          </div>
         </div>
+
+        <OzbenMascot
+          variant="portrait"
+          mood="motivating"
+          sizeClass="w-40 h-40"
+          className="rounded-3xl shadow-md shadow-rose-100/60"
+          alt="ÖZBEN rehberlik maskotu"
+        />
       </div>
 
       {/* Dual Interface Comparison */}

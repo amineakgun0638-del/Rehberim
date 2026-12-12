@@ -84,6 +84,73 @@
   text-wrap: balance;
 }
 
+@keyframes mascotHappy {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  35% {
+    transform: translateY(-4px) rotate(-1.6deg) scale(1.025);
+  }
+  70% {
+    transform: translateY(-2px) rotate(1.6deg) scale(1.015);
+  }
+}
+
+@keyframes mascotThoughtful {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(2deg) scale(1.01);
+  }
+}
+
+@keyframes mascotMotivating {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  30% {
+    transform: translateY(-5px) scale(1.045);
+  }
+  55% {
+    transform: translateY(-1px) scale(1.015);
+  }
+  75% {
+    transform: translateY(-3.5px) scale(1.03);
+  }
+}
+
+@keyframes mascotCueFloat {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translateY(0px) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.06);
+  }
+}
+
+.mascot-happy {
+  animation: mascotHappy 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mascot-thoughtful {
+  animation: mascotThoughtful 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mascot-motivating {
+  animation: mascotMotivating 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+}
+
+.mascot-cue-float {
+  animation: mascotCueFloat 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

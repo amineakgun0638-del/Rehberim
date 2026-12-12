@@ -1,4 +1,5 @@
-import { ArrowRight, BarChart3, MessageCircleHeart, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BarChart3, ShieldCheck } from 'lucide-react';
+import { OzbenMascot } from './OzbenMascot';
 
 interface PortalSelectorProps {
   onEnterStudent: () => void;
@@ -20,23 +21,37 @@ export function PortalSelector({
         </span>
       </header>
 
-      <main className="max-w-[1040px] w-full mx-auto my-auto py-12">
-        <div className="max-w-2xl mb-10">
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight text-balance">
-            Devam etmek için arayüz seçin
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
-            Öğrenci destek alanı ile PDR öğretmen takip paneli gizlilik ve güvenlik ilkeleri gereği birbirinden tamamen ayrı çalışır.
-          </p>
+      <main className="max-w-[1040px] w-full mx-auto my-auto py-10">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_180px] gap-6 items-center mb-9">
+          <div className="max-w-2xl">
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight text-balance">
+              Devam etmek için arayüz seçin
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+              Öğrenci destek alanı ile PDR öğretmen takip paneli gizlilik ve güvenlik ilkeleri gereği birbirinden tamamen ayrı çalışır.
+            </p>
+          </div>
+
+          <div className="hidden md:flex justify-end">
+            <OzbenMascot
+              variant="portrait"
+              sizeClass="w-44 h-44"
+              className="rounded-3xl shadow-md shadow-rose-100/70"
+              alt="MEB Rehberim ÖZBEN maskotu"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {/* Student Portal Card */}
           <div className="glass-surface rounded-3xl p-7 flex flex-col justify-between">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-[#E30613] text-white flex items-center justify-center shadow-sm shadow-rose-200 mb-5">
-                <MessageCircleHeart className="w-6 h-6" />
-              </div>
+              <OzbenMascot
+                variant="avatar"
+                sizeClass="w-14 h-14"
+                className="rounded-2xl mb-5 shadow-sm shadow-rose-100"
+                alt="ÖZBEN öğrenci alanı maskotu"
+              />
 
               <div className="text-xs font-semibold text-rose-600 mb-1">
                 Öğrenci Arayüzü · /ogrenci
